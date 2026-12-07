@@ -702,13 +702,12 @@
       z-index: 3;
       opacity: 0.75;
       animation: orbitGlow 9s linear infinite;
-      will-change: transform;
     }
 
     @keyframes orbitGlow {
-      0% { filter: hue-rotate(0deg); opacity: 0.6; }
-      50% { filter: hue-rotate(18deg); opacity: 0.95; }
-      100% { filter: hue-rotate(0deg); opacity: 0.6; }
+      0% { opacity: 0.6; }
+      50% { opacity: 0.95; }
+      100% { opacity: 0.6; }
     }
 
     @media (min-width: 960px) {
@@ -2559,6 +2558,20 @@
       font-size: 0.82rem;
       color: var(--cream-200);
     }
+    /* === Performance: pause infinite animations when off-screen; no blur backdrop on touch === */
+    .is-offscreen,
+    .is-offscreen *,
+    .is-offscreen *::before,
+    .is-offscreen *::after {
+      animation-play-state: paused !important;
+    }
+    @media (pointer: coarse) {
+      .media-lightbox::backdrop {
+        background: rgba(2, 6, 23, 0.95);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
   </style>
 </head>
 
@@ -4402,7 +4415,7 @@
         document.querySelectorAll('.reveal-section .section-header, .recharge-panel, .hook-banner, .studio-showcase-card').forEach((el) => {
           gsap.from(el, {
             y: isMobile ? 8 : 24,
-            rotationX: isMobile ? 2.5 : 7,
+            rotationX: isMobile ? 0 : 7,
             scale: isMobile ? 0.99 : 0.965,
             transformPerspective: 900,
             transformOrigin: 'center top',
@@ -4424,7 +4437,7 @@
           if (!cards.length) return;
           gsap.from(cards, {
             y: isMobile ? 8 : 24,
-            rotationX: isMobile ? 2.5 : 7,
+            rotationX: isMobile ? 0 : 7,
             scale: isMobile ? 0.99 : 0.965,
             transformPerspective: 900,
             transformOrigin: 'center top',
@@ -4619,7 +4632,7 @@
             }));
 
             function resizeCanvas() {
-              const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+              const dpr = isSmall ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
               cw = heroSec.clientWidth;
               ch = heroSec.clientHeight;
               canvas.width = Math.max(1, Math.floor(cw * dpr));
@@ -4646,20 +4659,27 @@
               scrollBoost = Math.min(3.5, scrollBoost + dy * 0.04);
             }, { passive: true });
 
-            function drawHero4D() {
+            let lastDraw = 0;
+            const fk = isSmall ? 2 : 1;
+            function drawHero4D(now) {
               if (!heroVisible) {
                 heroRaf = null;
                 return;
               }
+              if (isSmall && now - lastDraw < 30) {
+                heroRaf = requestAnimationFrame(drawHero4D);
+                return;
+              }
+              lastDraw = now;
               ctx.clearRect(0, 0, cw, ch);
               scrollBoost *= 0.92;
-              const spd = 1 + scrollBoost;
+              const spd = (1 + scrollBoost) * fk;
               const projected = [];
 
               for (let i = 0; i < pts.length; i += 1) {
                 const p = pts[i];
-                p.x += p.vx;
-                p.y += p.vy;
+                p.x += p.vx * fk;
+                p.y += p.vy * fk;
                 p.z += p.vz * spd;
                 if (p.z < 20) {
                   p.z = 520;
@@ -4713,13 +4733,19 @@
           }
 
           const progressBar = document.getElementById('scroll-progress');
+          let spQueued = false;
           function updateScrollProgress() {
-            const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-            scrollOffset = window.scrollY / maxScroll;
-            if (progressBar) {
-              progressBar.style.setProperty('--scroll-progress', Math.min(1, Math.max(0, scrollOffset)).toFixed(4));
-            }
-            scheduleTick();
+            if (spQueued) return;
+            spQueued = true;
+            requestAnimationFrame(() => {
+              spQueued = false;
+              const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+              scrollOffset = window.scrollY / maxScroll;
+              if (progressBar) {
+                progressBar.style.setProperty('--scroll-progress', Math.min(1, Math.max(0, scrollOffset)).toFixed(4));
+              }
+              scheduleTick();
+            });
           }
 
           updateScrollProgress();
@@ -4916,6 +4942,14 @@
           });
         }
       })();
+    })();
+    // Pause infinite CSS animations of anything off-screen (same look, far less paint work on phones)
+    (function pauseOffscreenAnimations() {
+      if (!('IntersectionObserver' in window)) return;
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => e.target.classList.toggle('is-offscreen', !e.isIntersecting));
+      }, { rootMargin: '120px 0px' });
+      document.querySelectorAll('#top, .card, .stat-box, .section-title, .brands-marquee-wrap, .status-pill').forEach((el) => io.observe(el));
     })();
   </script>
 </body>
