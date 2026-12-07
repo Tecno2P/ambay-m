@@ -2565,6 +2565,15 @@
     .is-offscreen *::after {
       animation-play-state: paused !important;
     }
+    /* While the page is being scrolled, freeze decorative micro-animations (no visual loss, frees the main thread) */
+    html.is-scrolling .icon-float,
+    html.is-scrolling [class*="anim-"],
+    html.is-scrolling .gold-text,
+    html.is-scrolling .status-dot,
+    html.is-scrolling .hero-orbit-ring,
+    html.is-scrolling .particle {
+      animation-play-state: paused !important;
+    }
     @media (pointer: coarse) {
       .media-lightbox::backdrop {
         background: rgba(2, 6, 23, 0.95);
@@ -4010,7 +4019,7 @@
         return (
           '<article class="card product-card">' +
             '<button type="button" class="product-photo-btn" data-gallery-index="' + idx + '" aria-label="Zoom ' + safeAlt + '">' +
-              '<img src="' + escapeHtml(product.image) + '" width="720" height="900" loading="lazy" decoding="async" alt="' + safeAlt + '" />' +
+              '<img src="' + escapeHtml(product.image) + '" srcset="' + escapeHtml(product.image.replace(/\.webp$/, '-540.webp')) + ' 540w, ' + escapeHtml(product.image) + ' 720w" sizes="(max-width: 639px) 46vw, (max-width: 899px) 30vw, 270px" width="720" height="900" loading="lazy" decoding="async" alt="' + safeAlt + '" />' +
             '</button>' +
             '<div class="product-meta">' +
               '<span class="product-brand-tag">' + safeBrand + '</span>' +
@@ -4943,6 +4952,24 @@
         }
       })();
     })();
+    // Mark the page as "scrolling" so decorative animations pause until scrolling settles
+    (function scrollingFlag() {
+      const root = document.documentElement;
+      let timer = 0;
+      let on = false;
+      window.addEventListener('scroll', () => {
+        if (!on) {
+          on = true;
+          root.classList.add('is-scrolling');
+        }
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          on = false;
+          root.classList.remove('is-scrolling');
+        }, 160);
+      }, { passive: true });
+    })();
+
     // Pause infinite CSS animations of anything off-screen (same look, far less paint work on phones)
     (function pauseOffscreenAnimations() {
       if (!('IntersectionObserver' in window)) return;
