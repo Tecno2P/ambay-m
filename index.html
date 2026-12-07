@@ -545,30 +545,38 @@
       color: var(--gold-200);
     }
 
+    /* Drawer floats under the sticky navbar (absolute) and animates only opacity + transform,
+       so opening/closing no longer re-lays-out the whole page. */
     .mobile-drawer {
-      display: grid;
-      grid-template-rows: 0fr;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 79;
+      padding: 12px 16px 16px;
+      border-top: 1px solid rgba(56, 189, 248, 0.24);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      background: #070d1f;
+      box-shadow: 0 14px 24px rgba(2, 6, 23, 0.55);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      padding: 0 16px;
-      border-top: 1px solid transparent;
-      background: rgba(7, 13, 31, 0.97);
+      transform: translate3d(0, -10px, 0);
       transition:
-        grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.22s ease,
-        padding 0.28s ease,
-        border-color 0.22s ease,
-        visibility 0.28s ease;
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease,
+        visibility 0s linear 0.26s;
     }
 
     .mobile-drawer.open {
-      grid-template-rows: 1fr;
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      padding: 12px 16px 16px;
-      border-top-color: rgba(56, 189, 248, 0.24);
+      transform: translate3d(0, 0, 0);
+      transition:
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease,
+        visibility 0s;
     }
 
     .mobile-drawer-inner {
