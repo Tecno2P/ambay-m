@@ -2575,6 +2575,9 @@
       animation-play-state: paused !important;
     }
     @media (pointer: coarse) {
+      :root {
+        --shadow-luxury: 0 12px 30px rgba(2, 6, 23, 0.62), inset 0 1px 0 rgba(186, 230, 253, 0.14);
+      }
       .media-lightbox::backdrop {
         background: rgba(2, 6, 23, 0.95);
         backdrop-filter: none;
@@ -4619,7 +4622,7 @@
           // Hero 4D Constellation Canvas (Mobile-comfortable: low count, paused when offscreen)
           const canvas = document.getElementById('hero-4d-canvas');
           const heroSec = document.getElementById('top');
-          if (canvas && heroSec && canvas.getContext) {
+          if (canvas && heroSec && canvas.getContext && !(navigator.connection && navigator.connection.saveData)) {
             const ctx = canvas.getContext('2d');
             let cw = 0;
             let ch = 0;
@@ -4753,7 +4756,7 @@
               if (progressBar) {
                 progressBar.style.setProperty('--scroll-progress', Math.min(1, Math.max(0, scrollOffset)).toFixed(4));
               }
-              scheduleTick();
+              if (finePointer) scheduleTick();
             });
           }
 
