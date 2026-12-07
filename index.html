@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-lang="both" class="scroll-smooth">
+<html lang="en" data-lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -2658,8 +2658,8 @@
         </a>
 
         <div class="lang-toggle" role="group" aria-label="Language switcher">
-          <button type="button" class="lang-btn" data-set-lang="both" aria-pressed="true" title="Show English &amp; Hindi">EN+हिं</button>
-          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false" title="English only">EN</button>
+          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="true" title="English only">EN</button>
+          <button type="button" class="lang-btn" data-set-lang="both" aria-pressed="false" title="Show English &amp; Hindi">EN+हिं</button>
           <button type="button" class="lang-btn" data-set-lang="hi" aria-pressed="false" title="Hindi only">हिं</button>
         </div>
 
@@ -3848,7 +3848,7 @@
       let currentLightboxState = { mode: 'product', items: [], index: 0, triggerEl: null };
 
       function getLangMode() {
-        return htmlEl.getAttribute('data-lang') || 'both';
+        return htmlEl.getAttribute('data-lang') || 'en';
       }
 
       function buildProductWhatsAppUrl(product) {
@@ -3867,7 +3867,7 @@
           .replace(/"/g, '&quot;');
       }
 
-      // 1. Language Toggle (Both / EN / HI)
+      // 1. Language Toggle (EN / EN+HI / HI) - English is the default
       function setLanguage(mode) {
         htmlEl.setAttribute('data-lang', mode);
         htmlEl.setAttribute('lang', mode === 'hi' ? 'hi' : 'en');
@@ -3915,7 +3915,7 @@
           setLanguage(savedLang);
         }
       } catch (e) {
-        // Default remains 'both'
+        // Default remains 'en'
       }
 
       // 2. Mobile Navigation Drawer
